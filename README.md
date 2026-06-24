@@ -1,7 +1,7 @@
 # VisualSpyViewer
 ![i1](image/visualspylogo.jpg)
 通常のビューアーでは表現できないジャイロの情報や、その他様々な便利な情報を表示できるビューアーです。
-現在はβリリースで、Switchプロコンのみの対応です。
+現在はβリリースで、Switchプロコンおよび Nintendo Switch 2 Pro コントローラー（BLE 63バイト入力レポート）の表示に対応しています。
 
 ## 使い方
 [Releases](https://github.com/ATForefront/VisualSpyViewer/releases) ページよりWindows版zipファイルがダウンロードできます。

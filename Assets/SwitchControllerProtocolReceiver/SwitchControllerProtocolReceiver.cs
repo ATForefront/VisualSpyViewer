@@ -162,9 +162,11 @@ namespace SwitchControllerVisualizer
             // }
             // else
             // {
-            if (RawProtocolMode)
+            if (RawProtocolMode || LastRawState.IsSwitch2ProController)
             {
-                var vec = AccGyroParser.RawToVec(LastRawState.AccGyro1);
+                var vec = LastRawState.IsSwitch2ProController
+                    ? AccGyroParser.Switch2ProControllerRawToVec(LastRawState.AccGyro1)
+                    : AccGyroParser.RawToVec(LastRawState.AccGyro1);
                 var radRot = vec.rotVex * (float)(Math.PI / 180f);
                 RawModeGyroValue *= Quaternion.CreateFromYawPitchRoll(radRot.Y, radRot.X, radRot.Z);
                 _controllerState._gyroExtension.ReadFromQuaternion(RawModeGyroValue);
@@ -218,7 +220,7 @@ namespace SwitchControllerVisualizer
 
         public void ResetControllerRotation()
         {
-            if (RawProtocolMode) { RawModeGyroValue = Quaternion.Identity; }
+            if (RawProtocolMode || LastRawState.IsSwitch2ProController) { RawModeGyroValue = Quaternion.Identity; }
             else { QuaternionModeBaseRotation = Quaternion.Inverse(NowGyroQuaternion); }
         }
 

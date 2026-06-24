@@ -13,6 +13,9 @@ namespace SwitchControllerVisualizer
 
         // これは実測値の夜いい感じの値、コントローラーから提供されるやつがあるっぽいからそれを使えると良いね
         static readonly Vector3 GYRO_NEUTRAL = new Vector3(6, -3, -16);
+        const float SWITCH2_PRO_CONTROLLER_ACCEL_SCALER = 1f / 4500f;
+        const float SWITCH2_PRO_CONTROLLER_GYRO_SCALER = 1f / 90f;
+
         public static int GetDeltaTime(SwitchControllerRawState beforeState, SwitchControllerRawState nowState)
         {
             var deltaTime = nowState.Timer - beforeState.Timer;
@@ -26,6 +29,22 @@ namespace SwitchControllerVisualizer
             posVec.Z *= -1;
 
             var rotVec3 = (new Vector3(source.GyroY, source.GyroZ, source.GyroX) - GYRO_NEUTRAL) * GYRO_SCALER;
+            rotVec3.Y *= -1;
+            rotVec3.Z *= -1;
+
+            return (posVec, rotVec3);
+        }
+
+        public static (Vector3 posVec, Vector3 rotVex) Switch2ProControllerRawToVec(AccGyro source)
+        {
+            var posVec = new Vector3(source.AccelX, source.AccelZ, source.AccelY) * SWITCH2_PRO_CONTROLLER_ACCEL_SCALER;
+            posVec.Y *= -1;
+            posVec.Z *= -1;
+
+            // Switch 2 Pro Controller BLE reports currently expose roll and pitch
+            // gyroscope axes only. Yaw is kept at zero until a heading source is
+            // fully decoded from the magnetometer block.
+            var rotVec3 = new Vector3(source.GyroY, 0, source.GyroX) * SWITCH2_PRO_CONTROLLER_GYRO_SCALER;
             rotVec3.Y *= -1;
             rotVec3.Z *= -1;
 
