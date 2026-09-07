@@ -17,6 +17,11 @@ namespace SwitchControllerVisualizer
         public List<AbstractUnityVisualizer> Visualizers = new();
 
 
+        // 現在有効な ProtocolReceiver 。ランタイムで生成される画面 (App) から参照する。
+        public IControllerProtocolReceiver? CurrentReceiver { get; private set; }
+        // CurrentReceiver が差し替わったときに呼ばれる
+        public event Action<IControllerProtocolReceiver?>? OnReceiverChanged;
+
         [Header("UI")]
         public TMP_Dropdown ProtocolReceiverSelectDropdown = null!;
         public Button ProtocolReceiverSwitchButton = null!;
@@ -38,7 +43,9 @@ namespace SwitchControllerVisualizer
             public void Register(IControllerProtocolReceiver? controllerProtocolReceiver)
             {
                 if (_parentManager == null) { return; }
+                _parentManager.CurrentReceiver = controllerProtocolReceiver;
                 foreach (var v in _parentManager.Visualizers) { v.SetControllerState(controllerProtocolReceiver); }
+                _parentManager.OnReceiverChanged?.Invoke(controllerProtocolReceiver);
             }
             public void Dispose()
             {

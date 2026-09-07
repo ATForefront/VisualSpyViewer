@@ -1,0 +1,25 @@
+{
+    "name": "controller-visualizer.app.spout",
+    "rootNamespace": "",
+    "references": [
+        "controller-visualizer.app",
+        "Klak.Spout.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "VSV_KLAK_SPOUT"
+    ],
+    "versionDefines": [
+        {
+            "name": "jp.keijiro.klak.spout",
+            "expression": "2.0.0",
+            "define": "VSV_KLAK_SPOUT"
+        }
+    ],
+    "noEngineReferences": false
+}

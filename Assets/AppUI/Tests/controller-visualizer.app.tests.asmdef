@@ -1,0 +1,26 @@
+{
+    "name": "controller-visualizer.app.tests",
+    "rootNamespace": "",
+    "references": [
+        "controller-visualizer",
+        "controller-visualizer.app",
+        "controller-visualizer.switch.receiver",
+        "controller-visualizer.manager.unity",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
