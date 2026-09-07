@@ -5,6 +5,10 @@ namespace SwitchControllerVisualizer
     {
         public bool Home;
         public bool Capture;
+        public bool C;
+        public bool GL;
+        public bool GR;
+        public bool IsSwitch2Pro;
     }
     public class SwitchJoyConExtension : IExtensionControllerState
     {

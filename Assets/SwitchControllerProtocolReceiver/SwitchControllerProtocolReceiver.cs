@@ -85,6 +85,8 @@ namespace SwitchControllerVisualizer
         public SwitchControllerRawState LastRawState;
 
         public Quaternion RawModeGyroValue = Quaternion.Identity;
+        private Switch2AngularPhase? _switch2PreviousPhase;
+        public Quaternion Switch2PhaseGyroValue = Quaternion.Identity;
         // public Vector3 AccelVector3;
         // public Vector3 GyroVector3;
         public Quaternion NowGyroQuaternion = Quaternion.Identity;
@@ -150,6 +152,44 @@ namespace SwitchControllerVisualizer
             var switchExtension = _controllerState._switchControllerExtension;
             switchExtension.Capture = LastRawState.ButtonStateShared.Capture;
             switchExtension.Home = LastRawState.ButtonStateShared.Home;
+            switchExtension.C = LastRawState.C;
+            switchExtension.GL = LastRawState.GL;
+            switchExtension.GR = LastRawState.GR;
+            switchExtension.IsSwitch2Pro = LastRawState.ControllerKind is SwitchControllerKind.Switch2Pro;
+
+            if (LastRawState.MotionAngularPhase is Switch2AngularPhase angularPhase)
+            {
+                if (_switch2PreviousPhase is Switch2AngularPhase previousPhase)
+                {
+                    var deltaRadians = angularPhase.DeltaRadians(previousPhase);
+                    Switch2PhaseGyroValue = Quaternion.Normalize(
+                        Switch2PhaseGyroValue *
+                        AccGyroParser.Switch2AngularDeltaToViewerQuaternion(deltaRadians));
+                }
+                _switch2PreviousPhase = angularPhase;
+
+                if (LastRawState.ButtonStateRight.Y) { ResetControllerRotation(); }
+                NowGyroQuaternion = Switch2PhaseGyroValue;
+                _controllerState._gyroExtension.ReadFromQuaternion(NowGyroQuaternion);
+                return;
+            }
+
+            if (LastRawState.MotionQuaternion is Quaternion switch2Quaternion)
+            {
+                NowGyroQuaternion = AccGyroParser.Switch2ToViewerQuaternion(switch2Quaternion);
+                if (QuaternionModeBaseRotation is null || LastRawState.ButtonStateRight.Y)
+                {
+                    ResetControllerRotation();
+                }
+
+                _controllerState._gyroExtension.ReadFromQuaternion(
+                    QuaternionModeBaseRotation!.Value * NowGyroQuaternion);
+                return;
+            }
+
+            // Motion can be negotiated off on Pro Controller 2. Preserve the last valid
+            // orientation instead of feeding an empty PDU into the Switch 1 decoder.
+            if (LastRawState.ControllerKind is SwitchControllerKind.Switch2Pro) { return; }
 
             // var deltaTime = DeltaTime = AccGyroParser.GetDeltaTime(beforeState, State);
             // if (AccelOnlyMode)
@@ -218,7 +258,17 @@ namespace SwitchControllerVisualizer
 
         public void ResetControllerRotation()
         {
-            if (RawProtocolMode) { RawModeGyroValue = Quaternion.Identity; }
+            if (LastRawState.MotionAngularPhase.HasValue)
+            {
+                Switch2PhaseGyroValue = Quaternion.Identity;
+                NowGyroQuaternion = Quaternion.Identity;
+                QuaternionModeBaseRotation = null;
+            }
+            else if (LastRawState.MotionQuaternion.HasValue)
+            {
+                QuaternionModeBaseRotation = Quaternion.Inverse(NowGyroQuaternion);
+            }
+            else if (RawProtocolMode) { RawModeGyroValue = Quaternion.Identity; }
             else { QuaternionModeBaseRotation = Quaternion.Inverse(NowGyroQuaternion); }
         }
 

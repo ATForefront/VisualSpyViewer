@@ -1,0 +1,21 @@
+{
+    "name": "controller-visualizer.app",
+    "rootNamespace": "",
+    "references": [
+        "controller-visualizer",
+        "controller-visualizer.manager.unity",
+        "controller-visualizer.switch.receiver",
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
