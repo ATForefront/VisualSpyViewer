@@ -31,6 +31,22 @@ namespace SwitchControllerVisualizer
 
             return (posVec, rotVec3);
         }
+
+        public static Quaternion Switch2ToViewerQuaternion(Quaternion source)
+        {
+            // Pro Controller 2 carrier axes are {-Switch 1 Y, +Switch 1 X, +Switch 1 Z}.
+            // Remap them into the same viewer space used by the legacy quaternion parser.
+            return Quaternion.Normalize(new Quaternion(-source.X, -source.Z, -source.Y, source.W));
+        }
+
+        public static Quaternion Switch2AngularDeltaToViewerQuaternion(Vector3 sourceRadians)
+        {
+            var angle = sourceRadians.Length();
+            if (angle <= float.Epsilon) { return Quaternion.Identity; }
+
+            var source = Quaternion.CreateFromAxisAngle(sourceRadians / angle, angle);
+            return Switch2ToViewerQuaternion(source);
+        }
         // public static Vector3 AccToRot(Vector3 v)
         // {
         //     var x = MathF.Atan2(v.y, v.z) * Mathf.Rad2Deg;
